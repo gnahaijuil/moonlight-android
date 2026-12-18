@@ -108,7 +108,7 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
 
     private final PreferenceConfiguration prefConfig;
 
-    private static class KeyboardMapping {
+    static class KeyboardMapping {
         private final InputDevice device;
         private final int[] deviceKeyCodeToQwertyKeyCode;
 
@@ -124,7 +124,9 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
 
             for (int i = 0; i <= maxKeyCode; i++) {
                 int deviceKeyCode = device.getKeyCodeForKeyLocation(i);
-                if (deviceKeyCode != KeyEvent.KEYCODE_UNKNOWN) {
+                // 2026-12-18: Guard against vendor keycodes (e.g., Lenovo keycode 501 on Android 17)
+                // exceeding KeyEvent.getMaxKeyCode(), preventing ArrayIndexOutOfBoundsException.
+                if (deviceKeyCode > KeyEvent.KEYCODE_UNKNOWN && deviceKeyCode < deviceKeyCodeToQwertyKeyCode.length) {
                     deviceKeyCodeToQwertyKeyCode[deviceKeyCode] = i;
                 }
             }
@@ -136,7 +138,8 @@ public class KeyboardTranslator implements InputManager.InputDeviceListener {
         }
 
         public int getQwertyKeyCodeForDeviceKeyCode(int deviceKeyCode) {
-            if (deviceKeyCode > KeyEvent.getMaxKeyCode()) {
+            // 2026-12-18: Bounds-check negative and out-of-range vendor keycodes against table length.
+            if (deviceKeyCode < 0 || deviceKeyCode >= deviceKeyCodeToQwertyKeyCode.length) {
                 return KeyEvent.KEYCODE_UNKNOWN;
             }
 
