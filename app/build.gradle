@@ -3,7 +3,9 @@ apply plugin: 'com.android.application'
 android {
     ndkVersion "27.0.12077973"
 
+    // 2026-12-18: Compile against Android 16.1 (API 36.1) for native WindowManager.LayoutParams.setKeyboardCaptureEnabled
     compileSdk = 36
+    compileSdkMinor = 1
 
     namespace 'com.limelight'
 
